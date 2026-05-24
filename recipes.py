@@ -1,14 +1,25 @@
 recipes = {}
-with open("recipes.txt", "r", encoding="utf-8") as f:
-    for line in f:
-        line = line.strip()
-        if not line:
-            continue
-        recipe_name, ingredients_str = line.split(":", 1)
-        clean_ingredients = []
-        for item in ingredients_str.split(","):
-            clean_ingredients.append(item.strip())
-        recipes[recipe_name.strip()] = clean_ingredients
+
+try:
+    with open("recipes.txt", "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+
+            if ":" not in line:
+                continue
+
+            recipe_name, ingredients_str = line.split(":", 1)
+            clean_ingredients = []
+            for item in ingredients_str.split(","):
+                clean_ingredients.append(item.strip())
+            recipes[recipe_name.strip()] = clean_ingredients
+
+except FileNotFoundError:
+    print("❌ Файл recipes.txt не найден")
+    print("Проверьте, что файл находится в одной папке с программой.")
+    exit()
 
 print("\n=== КНИГА РЕЦЕПТОВ ===")
 print(f"Количество рецептов в книге: {len(recipes)}")
