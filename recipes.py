@@ -1,5 +1,4 @@
 recipes = {}
-
 file = open("recipes.txt", "r", encoding="utf-8")
 
 for line in file:
@@ -15,16 +14,65 @@ for line in file:
 
 file.close()
 
+def find_by_products(products, recipes):
+    products = [p.strip().lower() for p in products.split(",")]
+    available = {}
+    partial = {}
+    
+    for recipe_name, ingredients in recipes.items():
+        present = [ing for ing in ingredients if ing in products]
+        missing = [ing for ing in ingredients if ing not in products]
+        if len(missing) == 0:
+            available[recipe_name] = ingredients
+        elif len(present) > 0:
+            partial[recipe_name] = missing    
+    return available, partial
+
+def find_by_name(search, recipes):
+    search = search.strip().lower()
+    found = {}
+    for recipe_name, ingredients in recipes.items():
+        if search in recipe_name.lower():
+             found[recipe_name] = ingredients
+    return found
+
+
 print("=== КНИГА РЕЦЕПТОВ ===")
+print("\nВыберите режим: \n1 - Поиск по продуктам \n2 - Поиск по названию")
+choice = input("\nВаш выбор: ")
 
-user_products = input("Введите продукты (через запятую): ").lower()
-products = user_products.split(", ")
-found = False
-for recipe, ingredients in recipes.items():
-    if all(item in products for item in ingredients):
-        print("Можно приготовить:", recipe)
-        found = True
+if choice == "1":
+    user_products = input("Введите продукты (через запятую): ")
+    available, partial = find_by_products(user_products, recipes)
 
-if found == False:
-    print("Подходящих рецептов нет")
+    print("\n=== РЕЗУЛЬТАТ ===")
+    if available:
+        print("\n✅ Можно приготовить:\n")
+        for recipe, ingredients in available.items():
+            print(f"• {recipe}")
+            print("  Ингредиенты:",", ".join(ingredients))
+ 
+    if partial:
+        print("\n🛒 Нужно докупить:\n")
+        for recipe, missing in partial.items():
+            print(f"• {recipe}")
+            print("  Не хватает:", ", ".join(missing))
 
+    if not available and not partial:
+        print("\n❌ Подходящих рецептов нет")
+
+elif choice == "2":
+    search = input("\nВведите название рецепта: ")
+    found = find_by_name(search, recipes)
+
+    print("\n=== РЕЗУЛЬТАТ ===")
+    if found:
+        for recipe, ingredients in found.items():
+            print(f"\n• {recipe}")
+            print("  Ингредиенты:",", ".join(ingredients))
+
+    else:
+        print("\n❌ Рецепт не найден")
+
+else:
+    print("\n❌ Неверный выбор")
